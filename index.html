@@ -964,6 +964,12 @@ body.guest main{padding-bottom:28px}
 .revcard .dnum{font-family:var(--label);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .revcard h2{margin:0;font-family:var(--bubble);font-weight:400;text-transform:uppercase;color:var(--berry);font-size:clamp(24px,6.5vw,32px);line-height:1.02;text-wrap:balance}
 .revcard p{margin:0;font-size:14.5px;line-height:1.55;text-align:left}
+.revcard .pair{display:flex;justify-content:center;align-items:center}
+.revcard .pair img{width:168px;height:148px;object-fit:contain;margin:0 -28px}
+.revcard p.stacknote{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1.5px solid var(--ink);background:#fff;font-size:13.5px;line-height:1.35}
+.revcard p.stacknote .cbtn{margin:0}
+.revcard a.btn.haspic{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:8px;padding:8px 16px 8px 8px;text-align:center}
+.revcard a.btn.haspic img{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:12px}
 .revcard .swapline{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-family:var(--label);font-weight:700;font-size:14px;text-transform:lowercase}
 .revcard .swapline span{padding:8px;border:1.5px solid var(--ink);background:var(--paper)}
 .revcard .swapline span:last-child{background:var(--berry);border-color:var(--berry);color:#fff}
@@ -3600,7 +3606,7 @@ const ADVENT = [
   { d:'2026-12-05', type:'swap',  title:'upgrade cocoa night', swap:['packet hot cocoa','real cacao cocoa'], body:"most cocoa packets are mostly sugar + fillers. this is the cocoa night: five minutes, and it tastes like a treat. giving it as a gift? the layered mason jars are on the holiday prep page.", gift:'p09_04', giftNote:'short on time? this mix is a good one', cta:['holiday prep','#prep'],
     recipe:{ ing:['2 cups milk of choice','2 tbsp raw cacao powder','1–2 tbsp maple syrup or panela','½ tsp vanilla extract','pinch of sea salt'], steps:"in a saucepan, warm the milk over medium heat until steaming. whisk in the cacao powder, maple syrup, vanilla + sea salt until smooth and frothy. taste and adjust the sweetness." } },
   { d:'2026-12-06', type:'gift',  title:'my free ingredient list', body:"my gift to you: the list I use when I'm reading a label. it's the common toxins in everyday products, and why they matter. start with one product in one room.", cta:['see the ingredient list','https://swapsmadesimple.com/ingredients-to-avoid'] },
-  { d:'2026-12-07', type:'gift', title:'d-gest and the orange soap', body:"d-gest is my holiday-meal capsule. digestive enzymes, artichoke, and milk thistle: the enzymes for a heavier plate, artichoke to get digestion going, and milk thistle for the liver. the orange mandarin soap is handmade and wrapped in a GOTS organic cotton washcloth. stocking stuffer, or the extra thing in a teacher gift. both are 20% off through tuesday.", cta:['shop d-gest','https://taylor.ringana.us/produkt/caps-d-gest/?lang=en'], cta2:['shop the soap','https://taylor.ringana.us/produkt/fresh-soap-mandarine-orange/?lang=en'] },
+  { d:'2026-12-07', type:'gift', title:'d-gest and the orange soap', body:"d-gest is my holiday-meal capsule. digestive enzymes, artichoke, and milk thistle: the enzymes for a heavier plate, artichoke to get digestion going, and milk thistle for the liver. the orange mandarin soap is handmade and wrapped in a GOTS organic cotton washcloth. stocking stuffer, or the extra thing in a teacher gift.", sale:"both are 20% off through tuesday.", after:"the 20% off has ended. you can still shop these two favorites.", until:'2026-12-09T05:00:00Z', stackCode:'TAYFRESH', stack:'takes another $25 off your first order over $60, on top of the 20%.', stackAfter:'takes another $25 off your first order over $60.', pics:[['img/dgest.png','d-gest'],['img/soap-mandarin.png','orange mandarin soap']], cta:['shop d-gest','https://taylor.ringana.us/produkt/caps-d-gest/?lang=en','img/dgest.png'], cta2:['shop the soap','https://taylor.ringana.us/produkt/fresh-soap-mandarine-orange/?lang=en','img/soap-mandarin.png'] },
   { d:'2026-12-08', type:'magic', title:'pinecone bird feeders', body:"bundle up for a winter walk and come home with a few big pinecones. hang the feeders where you can see them from the window. the kids will check on their birds every morning.",
     recipe:{ ing:['big pinecones','nut butter, sunflower butter, or coconut oil','birdseed','twine'], steps:"tie a loop of twine around the top of each pinecone. spread the butter or softened coconut oil into the scales, roll them in birdseed, and hang. if it's raining, let them set in the fridge for an hour first." } },
   { d:'2026-12-09', type:'swap',  title:'wrap it the simple way', swap:['glittery + foil wrapping paper','kraft paper or fabric'], body:"glitter + foil wrapping paper usually can't be recycled. try plain kraft paper with twine, a sprig of greenery, or a dried orange slice. or wrap the gift in a pretty tea towel or scarf (furoshiki style) so the wrap is part of the gift. if the kids want a job, folded paper snowflakes make beautiful tags.", cta:['build a gift basket','#build'] },
@@ -3811,16 +3817,34 @@ function openAdvRecipe(di, ri){
       ${notes.length ? `<div class="box recsec"><b>notes</b><ul>${notes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
     </div></div></div>`);
 }
+function advOfferOn(a){
+  if (!a.until) return true;
+  const end = Date.parse(a.until);
+  return Number.isNaN(end) || Date.now() < end;
+}
 function advCard(a, i){
   const g = a.gift && byId[a.gift];
-  const link = (c, cls) => c ? (c[1].startsWith('#') ? `<a class="btn ${cls||''}" href="${esc(c[1])}" data-close>${esc(c[0])}</a>` : `<a class="btn ${cls||''}" href="${esc(c[1])}" target="_blank" rel="noopener" data-shop="advent-${i+1}">${esc(c[0])} ↗</a>`) : '';
+  const offer = advOfferOn(a);
+  const tail = offer ? (a.sale || '') : (a.after || '');
+  const stackLine = a.stack ? (offer ? a.stack : (a.stackAfter || a.stack)) : '';
+  const link = (c, cls) => {
+    if (!c) return '';
+    const pic = c[2] ? ' haspic' : '';
+    const img = c[2] ? `<img src="${esc(c[2])}" alt="">` : '';
+    const label = `${img}<span>${esc(c[0])}${c[1].startsWith('#') ? '' : ' ↗'}</span>`;
+    return c[1].startsWith('#')
+      ? `<a class="btn ${cls||''}${pic}" href="${esc(c[1])}" data-close>${label}</a>`
+      : `<a class="btn ${cls||''}${pic}" href="${esc(c[1])}" target="_blank" rel="noopener" data-shop="advent-${i+1}">${label}</a>`;
+  };
   return `<div class="revcard">
     <div class="dnum">day ${i+1} · ${fmtDay(a.d)}</div>
     <div><span class="tab">${ADV_TYPE[a.type]}</span></div>
     <h2>${esc(a.title)}</h2>
+    ${a.pics ? `<div class="pair">${a.pics.map(([src, alt]) => `<img src="${esc(src)}" alt="${esc(alt || '')}">`).join('')}</div>` : ''}
     ${a.swap ? `<div class="swapline"><span>${esc(a.swap[0])}</span><i>→</i><span>${esc(a.swap[1])}</span></div>` : ''}
-    <p>${esc(a.body)}</p>
+    <p>${esc(a.body)}${tail ? ' ' + esc(tail) : ''}</p>
     ${advRecCards(a, i)}
+    ${stackLine ? `<p class="stacknote">${a.stackCode ? `<button type="button" class="cbtn" data-copy="${esc(a.stackCode)}">${esc(a.stackCode)}</button>` : ''}<span>${esc(stackLine)}</span></p>` : ''}
     ${a.code ? `<div style="display:flex;justify-content:center;gap:8px;align-items:center"><span class="count">use code</span><button class="cbtn" data-copy="${esc(a.code)}">${esc(a.code)}</button></div>` : ''}
     ${g ? `<div class="revgift"><img src="${img(g.id)}" alt=""><div><b>${esc(lc(g.n))}</b><small>${esc(a.giftNote || g.tn || 'a clean pick for this swap')}</small><a class="btn small" href="${esc(g.u)}" target="_blank" rel="noopener sponsored" data-shop="${g.id}">shop it ↗</a></div></div>` : ''}
     ${a.cta || a.cta2 ? `<div style="display:grid;gap:8px">${link(a.cta)}${link(a.cta2, 'ghost')}</div>` : ''}
