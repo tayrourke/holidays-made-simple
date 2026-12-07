@@ -74,7 +74,7 @@ insert into public.guide_door_pings (day, n, title) values
   ('2026-12-04', 12, 'camp-in by the tree'),
   ('2026-12-05', 13, 'upgrade cocoa night'),
   ('2026-12-06', 14, 'my free toxin audit'),
-  ('2026-12-07', 15, 'swap your candy canes'),
+  ('2026-12-07', 15, 'd-gest and the orange soap'),
   ('2026-12-08', 16, 'pinecone bird feeders'),
   ('2026-12-09', 17, 'wrap it the simple way'),
   ('2026-12-10', 18, 'a cozy-season gift from me'),
